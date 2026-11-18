@@ -184,7 +184,7 @@
 
 <script>
 /* ---------------- cấu hình ---------------- */
-const BUYERS=["A&F","AEO","CostCo","Cotton On","Pink","Target","Wal-Mart","Uniqlo","Office"];
+const BUYERS=["A&F","AEO","CostCo","Cotton On","Pink","Target","Wal-Mart","Uniqlo","Lab","Office"];
 const REPORTS=[
   {key:"Style Information", icon:"👕"},
   {key:"PPM",               icon:"📋"},
@@ -192,10 +192,13 @@ const REPORTS=[
 ];
 /* Điền đường dẫn thật cho từng báo cáo: LINKS["Target"]["PPM"]="https://..." */
 const OFFICE_REPORTS=[{key:"QA Overtime", icon:"⏱️"}];
-const reportsOf=b=>b==="Office"?OFFICE_REPORTS:REPORTS;
+const LAB_REPORTS=[{key:"AI Vision Inspection", icon:"👁️"}];
+const CUSTOM={Office:OFFICE_REPORTS,Lab:LAB_REPORTS};
+const reportsOf=b=>CUSTOM[b]||REPORTS;
 const LINKS={};
 BUYERS.forEach(b=>{LINKS[b]={};reportsOf(b).forEach(r=>LINKS[b][r.key]="");});
 LINKS["Office"]["QA Overtime"]="https://qa-overtime.pages.dev/";
+LINKS["Lab"]["AI Vision Inspection"]="https://visioninspection-lab.pages.dev/";
 
 /* ---------------- i18n ---------------- */
 const I18N={
