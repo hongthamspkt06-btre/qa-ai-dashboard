@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA AI Dashboard</title>
+<style>
+  :root{
+    --bg:#071d3f; --blue:#1264d9; --blue-dark:#0d52b5; --ink:#0e1b36; --muted:#6b7a90;
+    --field:#e8effc; --field-bd:#c9d7f2; --err-bg:#fff0ef; --err:#b42318;
+    --sky:#5aa7ff; --soft:#b9c8e6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Segoe UI",Inter,"Noto Sans KR","Noto Sans",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button,input{font-family:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- language switch ---------- */
+  .lang{display:inline-flex;gap:2px;padding:3px;background:#eaf0fb;border-radius:10px}
+  .lang button{border:0;background:transparent;color:#4a5b78;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;line-height:1}
+  .lang button.active{background:var(--blue);color:#fff}
+  .lang button:not(.active):hover{background:#dbe5f8}
+
+  /* ---------- login ---------- */
+  #login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{position:relative;width:100%;max-width:430px;background:#fff;border-radius:22px;padding:42px 42px 40px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .card .lang{position:absolute;top:18px;right:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:9px;background:var(--blue);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .brand b{font-size:14px;letter-spacing:.2px}
+  .eyebrow{margin-top:34px;font-size:10px;font-weight:800;letter-spacing:2.4px;color:var(--blue)}
+  h1{margin-top:8px;font-size:30px;letter-spacing:-.8px;font-weight:800;line-height:1.15}
+  .alert{margin-top:22px;padding:11px 14px;background:var(--err-bg);color:var(--err);border-radius:8px;font-size:12px;line-height:1.5}
+  form{margin-top:18px}
+  .field{display:block;width:100%;height:44px;margin-bottom:11px;padding:0 14px;font-size:13px;color:#000;background:var(--field);border:1px solid var(--field-bd);border-radius:10px;outline:none;transition:.15s}
+  .field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(18,100,217,.18);background:#fff}
+  .btn{width:100%;height:47px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(18,100,217,.35);transition:.15s}
+  .btn:hover{background:var(--blue-dark)}
+  .btn:active{transform:translateY(1px)}
+
+  /* ---------- app ---------- */
+  #app{min-height:100%;background:#f1f6fd}
+  header.top{height:64px;background:var(--bg);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:1px solid rgba(255,255,255,.08)}
+  header.top .brand b{color:#fff}
+  .right{display:flex;align-items:center;gap:16px}
+  header.top .lang{background:rgba(255,255,255,.1)}
+  header.top .lang button{color:var(--soft)}
+  header.top .lang button.active{color:#fff}
+  header.top .lang button:not(.active):hover{background:rgba(255,255,255,.12)}
+  .user{font-size:12px;color:var(--soft)}
+  .out{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer}
+  .out:hover{background:rgba(255,255,255,.2)}
+
+  main{max-width:1380px;margin:0 auto;padding:22px 32px 60px}
+  .toolbar{display:flex;align-items:center;justify-content:flex-end;gap:20px;flex-wrap:wrap}
+  .search{position:relative;width:300px;max-width:100%}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:#6b7a90;fill:none;stroke-width:2;stroke-linecap:round}
+  .search input{width:100%;height:46px;padding:0 14px 0 40px;font-size:13px;color:var(--ink);background:#fff;border:1px solid #dbe5f6;border-radius:12px;outline:none;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  .search input::placeholder{color:#7d8aa0}
+  .search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(18,100,217,.3)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{border:0;background:transparent;color:#5b6b85;font-size:13px;font-weight:700;padding:11px 16px;border-radius:10px;cursor:pointer;transition:.15s}
+  .tabs button:hover{background:#e3ecf9;color:var(--ink)}
+  .tabs button.active{background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(18,100,217,.3)}
+
+  .headrow{display:flex;align-items:flex-end;justify-content:space-between;margin-top:26px}
+  .lib{font-size:11px;font-weight:800;letter-spacing:2.6px;color:var(--sky)}
+  .headrow h2{margin-top:6px;font-size:30px;letter-spacing:-.8px;color:var(--ink);font-weight:800}
+  .count{font-size:12px;font-weight:800;letter-spacing:1.6px;color:var(--sky)}
+
+  .section{display:flex;align-items:center;gap:14px;margin:26px 0 14px;font-size:11px;font-weight:800;letter-spacing:1.8px;color:#5b6b85}
+  .section::after{content:"";flex:1;height:1px;background:#d9e4f4}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .rc{position:relative;display:flex;align-items:center;gap:14px;min-height:112px;padding:18px 20px;background:#fff;border:1px solid #e1e9f6;border-radius:16px;text-align:left;cursor:pointer;transition:.18s;box-shadow:0 2px 8px rgba(30,70,140,.05)}
+  .rc:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(30,70,140,.16);border-color:var(--blue)}
+  .rc .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#eef3fc;display:grid;place-items:center;font-size:22px}
+  .rc .tag{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase}
+  .rc .nm{margin-top:5px;font-size:16px;font-weight:800;color:var(--ink);line-height:1.25}
+  .rc .sb{margin-top:6px;font-size:10.5px;color:#97a6c0}
+  .rc .go{position:absolute;top:12px;right:12px;width:24px;height:24px;border:1px solid #d6e0f2;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#6b7a90}
+  .rc:hover .go{background:var(--blue);border-color:var(--blue);color:#fff}
+  .empty{padding:50px 0;text-align:center;color:#5b6b85;font-size:14px}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:12px 18px;border-radius:12px;font-size:13px;box-shadow:0 14px 40px rgba(0,0,0,.4);z-index:20}
+
+  /* ---------- viewer ---------- */
+  #viewer{position:fixed;inset:0;display:flex;background:#f1f6fd;z-index:10}
+  .side{flex:none;width:10%;min-width:150px;background:var(--bg);color:#fff;display:flex;flex-direction:column;padding:12px;transition:width .2s;border-right:1px solid rgba(255,255,255,.08)}
+  .side .sh{display:flex;align-items:center;gap:10px;min-height:40px}
+  .side .sh b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .tg{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:13px}
+  .tg:hover{background:rgba(255,255,255,.18)}
+  .side .rt{margin-top:22px;font-size:14px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side .rb{margin-top:3px;font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--sky);text-transform:uppercase}
+  .side .sp{flex:1}
+  .side hr{border:0;height:1px;background:rgba(255,255,255,.14);margin:0 0 12px}
+  .vb{display:flex;align-items:center;gap:8px;width:100%;height:42px;margin-bottom:8px;padding:0 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden}
+  .vb:hover{background:rgba(255,255,255,.17)}
+  .vb i{font-style:normal;flex:none;width:16px;text-align:center}
+  .vl{margin:6px 4px 4px;font-size:10px;font-weight:800;letter-spacing:1.6px;color:#6f86ab}
+  .side.col{width:62px;min-width:62px}
+  .side.col .sh b,.side.col .rt,.side.col .rb,.side.col .vb span,.side.col .vl{display:none}
+  .side.col .sh{flex-direction:column;align-items:center;gap:10px}
+  .side.col .vb{justify-content:center;padding:0}
+  .vstage{flex:1;position:relative;background:#fff;min-width:0}
+  .vstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#5b6b85;font-size:14px;line-height:1.7;background:#f1f6fd}
+  .vempty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+  @media(max-width:640px){main{padding:18px 16px 50px}header.top{padding:0 16px}.user{display:none}.search{width:100%}}
+  @media(max-width:480px){.card{padding:36px 24px 32px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="login">
+  <div class="card">
+    <div class="lang" data-lang-switch></div>
+    <div class="brand"><div class="logo">QA</div><b>QA AI Dashboard</b></div>
+    <div class="eyebrow">AUTHORIZED ACCESS</div>
+    <h1 data-i18n="title"></h1>
+    <div id="alert" class="alert hidden"></div>
+    <form id="form" novalidate>
+      <input class="field" id="email" type="text" autocomplete="username" data-i18n-ph="email">
+      <input class="field" id="pw" type="password" autocomplete="current-password" data-i18n-ph="pw">
+      <button class="btn" type="submit" data-i18n="login"></button>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== APP ===================== -->
+<section id="app" class="hidden">
+  <header class="top">
+    <div class="brand"><div class="logo">QA</div><b>QA AI Dashboard</b></div>
+    <div class="right">
+      <div class="lang" data-lang-switch></div>
+      <span class="user" id="user"></span>
+      <button class="out" id="logout" data-i18n="logout"></button>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+
+    <div class="headrow">
+      <div>
+        <div class="lib">REPORT LIBRARY</div>
+        <h2 id="pageTitle"></h2>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+
+    <div id="content"></div>
+  </main>
+</section>
+
+<!-- ===================== VIEWER ===================== -->
+<section id="viewer" class="hidden">
+  <aside class="side" id="side">
+    <div class="sh">
+      <div class="logo">QA</div>
+      <b>QA AI Dashboard</b>
+      <button class="tg" id="tg" type="button">‹</button>
+    </div>
+    <div class="rt" id="vTitle"></div>
+    <div class="rb" id="vBuyer"></div>
+    <div class="sp"></div>
+    <hr>
+    <button class="vb" id="vBack" type="button"><i>←</i><span data-i18n="back"></span></button>
+    <button class="vb" id="vNew" type="button"><i>↗</i><span data-i18n="newwin"></span></button>
+    <button class="vb" id="vFull" type="button"><i>⛶</i><span data-i18n="full"></span></button>
+    <div class="vl">REPORT VIEWER</div>
+  </aside>
+  <div class="vstage" id="vstage">
+    <iframe id="vframe" class="hidden" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="vempty hidden" id="vempty"><div><b id="vEmptyT"></b><span data-i18n="nolink"></span></div></div>
+  </div>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ---------------- cấu hình ---------------- */
+const BUYERS=["A&F","AEO","CostCo","Cotton On","Pink","Target","Wal-Mart","Uniqlo","Office"];
+const REPORTS=[
+  {key:"Style Information", icon:"👕"},
+  {key:"PPM",               icon:"📋"},
+  {key:"Pilot",             icon:"🧪"}
+];
+/* Điền đường dẫn thật cho từng báo cáo: LINKS["Target"]["PPM"]="https://..." */
+const LINKS={};
+BUYERS.forEach(b=>{LINKS[b]={};REPORTS.forEach(r=>LINKS[b][r.key]="");});
+
+/* ---------------- i18n ---------------- */
+const I18N={
+  vi:{
+    title:"Đăng nhập tài khoản",
+    expired:"Phiên đăng nhập đã hết hạn hoặc không thể xác minh quyền. Vui lòng đăng nhập lại.",
+    invalid:"Email/ID hoặc mật khẩu không đúng. Vui lòng thử lại.",
+    empty:"Vui lòng nhập email/ID và mật khẩu.",
+    email:"Email hoặc ID", pw:"Mật khẩu", login:"Đăng nhập", logout:"Đăng xuất",
+    search:"Tìm kiếm tên báo cáo...", section:"BÁO CÁO", sub:"Xem trực tiếp trên trang",
+    reports:"báo cáo", results:"Kết quả tìm kiếm", none:"Không tìm thấy báo cáo phù hợp.",
+    nolink:"Báo cáo này chưa được gắn liên kết.",back:"Quay lại trang chủ",newwin:"Mở cửa sổ mới",full:"Toàn màn hình"
+  },
+  en:{
+    title:"Sign in to your account",
+    expired:"Your session has expired or could not be verified. Please sign in again.",
+    invalid:"Incorrect email/ID or password. Please try again.",
+    empty:"Please enter your email/ID and password.",
+    email:"Email or ID", pw:"Password", login:"Sign in", logout:"Sign out",
+    search:"Search report name...", section:"REPORTS", sub:"View live on page",
+    reports:"reports", results:"Search results", none:"No matching reports found.",
+    nolink:"No link has been set for this report yet.",back:"Back to home",newwin:"Open in new window",full:"Full screen"
+  },
+  ko:{
+    title:"계정 로그인",
+    expired:"로그인 세션이 만료되었거나 권한을 확인할 수 없습니다. 다시 로그인해 주세요.",
+    invalid:"이메일/ID 또는 비밀번호가 올바르지 않습니다. 다시 시도해 주세요.",
+    empty:"이메일/ID와 비밀번호를 입력해 주세요.",
+    email:"이메일 또는 ID", pw:"비밀번호", login:"로그인", logout:"로그아웃",
+    search:"보고서 이름 검색...", section:"보고서", sub:"페이지에서 바로 보기",
+    reports:"개 보고서", results:"검색 결과", none:"일치하는 보고서가 없습니다.",
+    nolink:"이 보고서에는 아직 링크가 설정되지 않았습니다.",back:"홈으로 돌아가기",newwin:"새 창에서 열기",full:"전체 화면"
+  }
+};
+const LANGS=[["ko","KO"],["en","EN"],["vi","VI"]];
+let lang=(()=>{try{return localStorage.getItem("qa_lang")}catch(e){return null}})()||"vi";
+if(!I18N[lang]) lang="vi";
+let alertKey=null, buyer=BUYERS[0], query="";
+
+const $=s=>document.querySelector(s);
+const t=k=>I18N[lang][k];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderSwitches(){
+  document.querySelectorAll("[data-lang-switch]").forEach(box=>{
+    box.innerHTML="";
+    LANGS.forEach(([code,label])=>{
+      const b=document.createElement("button");
+      b.type="button"; b.textContent=label;
+      if(code===lang) b.classList.add("active");
+      b.onclick=()=>setLang(code);
+      box.appendChild(b);
+    });
+  });
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+  if(alertKey){const a=$("#alert");a.textContent=t(alertKey);a.classList.remove("hidden");}
+  renderSwitches();
+  renderApp();
+}
+function setLang(l){lang=l;try{localStorage.setItem("qa_lang",l)}catch(e){};applyLang();}
+function showAlert(k){alertKey=k;applyLang();}
+function clearAlert(){alertKey=null;$("#alert").classList.add("hidden");}
+
+/* ---------------- auth (demo, client-side) ---------------- */
+const SESSION_MS=30*60*1000;
+function getSession(){
+  try{
+    const s=JSON.parse(sessionStorage.getItem("qa_session")||"null");
+    if(!s) return null;
+    if(Date.now()>s.exp){sessionStorage.removeItem("qa_session");return "expired";}
+    return s;
+  }catch(e){return null}
+}
+function showLogin(){$("#app").classList.add("hidden");$("#login").classList.remove("hidden");}
+function showApp(s){
+  $("#login").classList.add("hidden");$("#app").classList.remove("hidden");
+  $("#user").textContent=s.user;renderApp();
+}
+$("#form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const u=$("#email").value.trim(),p=$("#pw").value;
+  if(!u||!p) return showAlert("empty");
+  const ok=(u.toLowerCase()==="qa@unisollvina.com"&&p==="qaunisollvina");
+  if(!ok) return showAlert("invalid");
+  clearAlert();
+  const s={user:u,exp:Date.now()+SESSION_MS};
+  sessionStorage.setItem("qa_session",JSON.stringify(s));
+  $("#pw").value="";
+  showApp(s);
+});
+$("#logout").onclick=()=>{closeViewer();sessionStorage.removeItem("qa_session");clearAlert();showLogin();};
+
+/* ---------------- report library ---------------- */
+function toast(msg){
+  const el=$("#toast");el.textContent=msg;el.classList.remove("hidden");
+  clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hidden"),2400);
+}
+let cur=null;
+function openReport(b,r){
+  cur={b,r,url:LINKS[b][r]||""};
+  $("#vTitle").textContent=r; $("#vTitle").title=b+" · "+r;
+  $("#vBuyer").textContent=b;
+  $("#vEmptyT").textContent=b+" · "+r;
+  const f=$("#vframe"),e=$("#vempty");
+  if(cur.url){f.src=cur.url;f.classList.remove("hidden");e.classList.add("hidden");}
+  else{f.removeAttribute("src");f.classList.add("hidden");e.classList.remove("hidden");}
+  $("#viewer").classList.remove("hidden");
+}
+function closeViewer(){
+  $("#viewer").classList.add("hidden");
+  $("#vframe").removeAttribute("src"); cur=null;
+  if(document.fullscreenElement) document.exitFullscreen();
+}
+$("#vBack").onclick=closeViewer;
+$("#vNew").onclick=()=>{ if(cur&&cur.url) window.open(cur.url,"_blank","noopener"); else toast(t("nolink")); };
+$("#vFull").onclick=()=>{
+  const el=$("#vstage");
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(el.requestFullscreen) el.requestFullscreen();
+};
+$("#tg").onclick=()=>{
+  const sd=$("#side"); sd.classList.toggle("col");
+  $("#tg").textContent=sd.classList.contains("col")?"›":"‹";
+};
+function cardHTML(b,r){
+  return `<button class="rc" data-b="${esc(b)}" data-r="${esc(r.key)}">
+    <span class="ic">${r.icon}</span>
+    <span><div class="tag">${esc(b)}</div><div class="nm">${esc(r.key)}</div><div class="sb">${t("sub")}</div></span>
+    <span class="go">↗</span></button>`;
+}
+function renderApp(){
+  if($("#app").classList.contains("hidden")) return;
+
+  $("#tabs").innerHTML=BUYERS.map(b=>`<button type="button" data-tab="${esc(b)}" class="${!query&&b===buyer?"active":""}">${esc(b)}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(btn=>btn.onclick=()=>{
+    buyer=btn.dataset.tab;renderApp();
+  });
+
+  const q=query.trim().toLowerCase();
+  let html="",n=0;
+  if(q){
+    $("#pageTitle").textContent=t("results");
+    const groups=BUYERS.map(b=>{
+      const rs=REPORTS.filter(r=>(b+" "+r.key).toLowerCase().includes(q));
+      return {b,rs};
+    }).filter(g=>g.rs.length);
+    groups.forEach(g=>{
+      n+=g.rs.length;
+      html+=`<div class="section">${esc(g.b.toUpperCase())}</div><div class="cards">${g.rs.map(r=>cardHTML(g.b,r)).join("")}</div>`;
+    });
+    if(!n) html=`<div class="empty">${t("none")}</div>`;
+  }else{
+    $("#pageTitle").textContent=buyer;
+    n=REPORTS.length;
+    html=`<div class="section">${t("section")}</div><div class="cards">${REPORTS.map(r=>cardHTML(buyer,r)).join("")}</div>`;
+  }
+  $("#count").textContent=lang==="ko"?`${n}${t("reports")}`:`${n} ${t("reports")}`;
+  $("#content").innerHTML=html;
+  $("#content").querySelectorAll(".rc").forEach(c=>c.onclick=()=>openReport(c.dataset.b,c.dataset.r));
+}
+
+/* ---------------- init ---------------- */
+(function init(){
+  const s=getSession();
+  if(s&&s!=="expired"){applyLang();showApp(s);}
+  else{if(s==="expired")alertKey="expired";applyLang();showLogin();}
+})();
+</script>
+</body>
+</html>
