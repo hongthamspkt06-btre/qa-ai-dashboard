@@ -191,8 +191,11 @@ const REPORTS=[
   {key:"Pilot",             icon:"🧪"}
 ];
 /* Điền đường dẫn thật cho từng báo cáo: LINKS["Target"]["PPM"]="https://..." */
+const OFFICE_REPORTS=[{key:"QA Overtime", icon:"⏱️"}];
+const reportsOf=b=>b==="Office"?OFFICE_REPORTS:REPORTS;
 const LINKS={};
-BUYERS.forEach(b=>{LINKS[b]={};REPORTS.forEach(r=>LINKS[b][r.key]="");});
+BUYERS.forEach(b=>{LINKS[b]={};reportsOf(b).forEach(r=>LINKS[b][r.key]="");});
+LINKS["Office"]["QA Overtime"]="https://qa-overtime.pages.dev/";
 
 /* ---------------- i18n ---------------- */
 const I18N={
@@ -340,7 +343,7 @@ function renderApp(){
   if(q){
     $("#pageTitle").textContent=t("results");
     const groups=BUYERS.map(b=>{
-      const rs=REPORTS.filter(r=>(b+" "+r.key).toLowerCase().includes(q));
+      const rs=reportsOf(b).filter(r=>(b+" "+r.key).toLowerCase().includes(q));
       return {b,rs};
     }).filter(g=>g.rs.length);
     groups.forEach(g=>{
@@ -350,8 +353,8 @@ function renderApp(){
     if(!n) html=`<div class="empty">${t("none")}</div>`;
   }else{
     $("#pageTitle").textContent=buyer;
-    n=REPORTS.length;
-    html=`<div class="section">${t("section")}</div><div class="cards">${REPORTS.map(r=>cardHTML(buyer,r)).join("")}</div>`;
+    n=reportsOf(buyer).length;
+    html=`<div class="section">${t("section")}</div><div class="cards">${reportsOf(buyer).map(r=>cardHTML(buyer,r)).join("")}</div>`;
   }
   $("#count").textContent=lang==="ko"?`${n}${t("reports")}`:`${n} ${t("reports")}`;
   $("#content").innerHTML=html;
