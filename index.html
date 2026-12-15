@@ -40,7 +40,7 @@
   .btn:active{transform:translateY(1px)}
 
   /* ---------- app ---------- */
-  #app{min-height:100%;background:#f1f6fd}
+  #app{min-height:100%;background:#ecf3fe}
   header.top{height:64px;background:var(--bg);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:1px solid rgba(255,255,255,.08)}
   header.top .brand b{color:#fff}
   .right{display:flex;align-items:center;gap:16px}
@@ -81,6 +81,9 @@
   .rc .sb{margin-top:6px;font-size:10.5px;color:#97a6c0}
   .rc .go{position:absolute;top:12px;right:12px;width:24px;height:24px;border:1px solid #d6e0f2;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#6b7a90}
   .rc:hover .go{background:var(--blue);border-color:var(--blue);color:#fff}
+  .cards.c4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:1000px){.cards.c4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.cards.c4{grid-template-columns:1fr}}
   .empty{padding:50px 0;text-align:center;color:#5b6b85;font-size:14px}
 
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:12px 18px;border-radius:12px;font-size:13px;box-shadow:0 14px 40px rgba(0,0,0,.4);z-index:20}
@@ -191,14 +194,37 @@ const REPORTS=[
   {key:"Pilot",             icon:"🧪"}
 ];
 /* Điền đường dẫn thật cho từng báo cáo: LINKS["Target"]["PPM"]="https://..." */
-const OFFICE_REPORTS=[{key:"QA Overtime", icon:"⏱️"}];
-const LAB_REPORTS=[{key:"AI Vision Inspection", icon:"👁️"}];
+const OFFICE=[
+  ["QA SOP Review","📋","yearly","https://usv-sop-review.pages.dev/"],
+  ["Packing Chop Update","📦","yearly","https://packing-chop-update.pages.dev/"],
+  ["Measurement Tape Calibration","📏","monthly","https://measurement-tape-calibration.pages.dev/"],
+  ["QA Tablet","📱","monthly","https://qa-tablet.pages.dev/"],
+  ["QA Dummy","🧍","monthly","https://qa-dummy.pages.dev/"],
+  ["QA Stationery Purchase","✏️","monthly","https://qa-stationery.pages.dev/"],
+  ["Line Schedule & QA Manpower","🗓️","weekly","https://line-qa-dashboard.pages.dev/"],
+  ["Factory Checking Recap","🏭","weekly","https://factory-checking-recap.pages.dev/"],
+  ["QA Overtime","⏱️","daily","https://qa-overtime.pages.dev/"],
+  ["QA Visitor Information","🧑","daily","https://qa-visitor-information.pages.dev/"]
+];
+const OFFICE_SECS=["yearly","monthly","weekly","daily"];
+const _cnt={};
+const OFFICE_REPORTS=OFFICE.map(([key,icon,sec])=>{
+  _cnt[sec]=(_cnt[sec]||0)+1;
+  return {key,icon,sec,tag:sec.toUpperCase()+"-"+String(_cnt[sec]).padStart(2,"0")};
+});
+const LAB_REPORTS=[
+  {key:"AI Vision Inspection", icon:"👁️", row:1},
+  {key:"Lab Dashboard - Main Lab", icon:"🔬", row:2},
+  {key:"Lab Dashboard - UQ Lab",   icon:"🧫", row:2}
+];
 const CUSTOM={Office:OFFICE_REPORTS,Lab:LAB_REPORTS};
 const reportsOf=b=>CUSTOM[b]||REPORTS;
 const LINKS={};
 BUYERS.forEach(b=>{LINKS[b]={};reportsOf(b).forEach(r=>LINKS[b][r.key]="");});
-LINKS["Office"]["QA Overtime"]="https://qa-overtime.pages.dev/";
+OFFICE.forEach(([key,,,url])=>{LINKS["Office"][key]=url;});
 LINKS["Lab"]["AI Vision Inspection"]="https://visioninspection-lab.pages.dev/";
+LINKS["Lab"]["Lab Dashboard - Main Lab"]="https://usv-fabric-test.pages.dev/";
+LINKS["Lab"]["Lab Dashboard - UQ Lab"]="https://usv-fabric-test-uq.pages.dev/";
 
 /* ---------------- i18n ---------------- */
 const I18N={
@@ -210,7 +236,7 @@ const I18N={
     email:"Email hoặc ID", pw:"Mật khẩu", login:"Đăng nhập", logout:"Đăng xuất",
     search:"Tìm kiếm tên báo cáo...", section:"BÁO CÁO", sub:"Xem trực tiếp trên trang",
     reports:"báo cáo", results:"Kết quả tìm kiếm", none:"Không tìm thấy báo cáo phù hợp.",
-    nolink:"Báo cáo này chưa được gắn liên kết.",back:"Quay lại trang chủ",newwin:"Mở cửa sổ mới",full:"Toàn màn hình"
+    nolink:"Báo cáo này chưa được gắn liên kết.",yearly:"HÀNG NĂM",monthly:"HÀNG THÁNG",weekly:"HÀNG TUẦN",daily:"HÀNG NGÀY",back:"Quay lại trang chủ",newwin:"Mở cửa sổ mới",full:"Toàn màn hình"
   },
   en:{
     title:"Sign in to your account",
@@ -220,7 +246,7 @@ const I18N={
     email:"Email or ID", pw:"Password", login:"Sign in", logout:"Sign out",
     search:"Search report name...", section:"REPORTS", sub:"View live on page",
     reports:"reports", results:"Search results", none:"No matching reports found.",
-    nolink:"No link has been set for this report yet.",back:"Back to home",newwin:"Open in new window",full:"Full screen"
+    nolink:"No link has been set for this report yet.",yearly:"YEARLY",monthly:"MONTHLY",weekly:"WEEKLY",daily:"DAILY",back:"Back to home",newwin:"Open in new window",full:"Full screen"
   },
   ko:{
     title:"계정 로그인",
@@ -230,7 +256,7 @@ const I18N={
     email:"이메일 또는 ID", pw:"비밀번호", login:"로그인", logout:"로그아웃",
     search:"보고서 이름 검색...", section:"보고서", sub:"페이지에서 바로 보기",
     reports:"개 보고서", results:"검색 결과", none:"일치하는 보고서가 없습니다.",
-    nolink:"이 보고서에는 아직 링크가 설정되지 않았습니다.",back:"홈으로 돌아가기",newwin:"새 창에서 열기",full:"전체 화면"
+    nolink:"이 보고서에는 아직 링크가 설정되지 않았습니다.",yearly:"연간",monthly:"월간",weekly:"주간",daily:"일간",back:"홈으로 돌아가기",newwin:"새 창에서 열기",full:"전체 화면"
   }
 };
 const LANGS=[["ko","KO"],["en","EN"],["vi","VI"]];
@@ -330,8 +356,19 @@ $("#tg").onclick=()=>{
 function cardHTML(b,r){
   return `<button class="rc" data-b="${esc(b)}" data-r="${esc(r.key)}">
     <span class="ic">${r.icon}</span>
-    <span><div class="tag">${esc(b)}</div><div class="nm">${esc(r.key)}</div><div class="sb">${t("sub")}</div></span>
+    <span><div class="tag">${esc(r.tag||b)}</div><div class="nm">${esc(r.key)}</div>${r.tag?"":`<div class="sb">${t("sub")}</div>`}</span>
     <span class="go">↗</span></button>`;
+}
+function secsHTML(b){
+  return OFFICE_SECS.map(sec=>{
+    const rs=reportsOf(b).filter(r=>r.sec===sec);
+    return rs.length?`<div class="section">${t(sec)}</div><div class="cards c4">${rs.map(r=>cardHTML(b,r)).join("")}</div>`:"";
+  }).join("");
+}
+function rowsHTML(b){
+  const rows={};
+  reportsOf(b).forEach(r=>{(rows[r.row||1]=rows[r.row||1]||[]).push(r);});
+  return Object.keys(rows).sort((x,y)=>x-y).map((k,i)=>`<div class="cards"${i?' style="margin-top:14px"':''}>${rows[k].map(r=>cardHTML(b,r)).join("")}</div>`).join("");
 }
 function renderApp(){
   if($("#app").classList.contains("hidden")) return;
@@ -357,7 +394,7 @@ function renderApp(){
   }else{
     $("#pageTitle").textContent=buyer;
     n=reportsOf(buyer).length;
-    html=`<div class="section">${t("section")}</div><div class="cards">${reportsOf(buyer).map(r=>cardHTML(buyer,r)).join("")}</div>`;
+    html=buyer==="Office"?secsHTML(buyer):`<div class="section">${t("section")}</div>${rowsHTML(buyer)}`;
   }
   $("#count").textContent=lang==="ko"?`${n}${t("reports")}`:`${n} ${t("reports")}`;
   $("#content").innerHTML=html;
